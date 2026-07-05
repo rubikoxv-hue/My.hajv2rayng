@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حاج وی تو ری | Haj V2Ray</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        @import url('https://cdn.jsdelivr.net/gh/rastikerdar/vazir-font@v30.1.0/dist/font-face/Vazir.css');
+
+        :root {
+            --bg: #ffffff;
+            --dark: #121212;
+            --red: #e63946;
+            --accent: #ff4d4d;
+            --gray: #f8f9fa;
+        }
+
+        * { box-sizing: border-box; font-family: 'Vazir', sans-serif; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            margin: 0;
+            background-color: var(--bg);
+            color: var(--dark);
+            padding-bottom: 80px; /* برای اینکه محتوا زیر منوی پایین نره */
+        }
+
+        /* هدر ساده و شیک */
+        header {
+            background: var(--dark);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(230, 57, 70, 0.3);
+            border-bottom: 3px solid var(--red);
+        }
+
+        /* منوی پایین صفحه (Bottom Nav) */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--dark);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.2);
+            z-index: 2000;
+            border-top: 2px solid var(--red);
+        }
+
+        .nav-item {
+            color: #888;
+            text-decoration: none;
+            text-align: center;
+            font-size: 11px;
+            transition: 0.3s;
+        }
+
+        .nav-item i { font-size: 22px; display: block; margin-bottom: 4px; }
+        .nav-item.active { color: var(--red); }
+
+        /* باکس جستجو */
+        .search-area { padding: 25px 5%; text-align: center; background: var(--gray); }
+        .search-box {
+            width: 100%;
+            max-width: 500px;
+            padding: 15px 25px;
+            border-radius: 50px;
+            border: 2px solid var(--dark);
+            outline: none;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+        .search-box:focus { border-color: var(--red); box-shadow: 0 0 10px rgba(230, 57, 70, 0.2); }
+
+        /* کارت‌های محصولات */
+        .container { padding: 20px 5%; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            border: 1px solid #eee;
+            transition: 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover { border-color: var(--red); transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
+
+        .card-icon {
+            font-size: 50px;
+            color: var(--dark);
+            margin-bottom: 15px;
+            transition: 0.3s;
+        }
+        .card:hover .card-icon { color: var(--red); transform: scale(1.1); }
+
+        .special-card { border: 2px solid var(--red); background: #fffcfc; }
+        .special-card .card-icon { color: var(--red); }
+
+        .old-price { text-decoration: line-through; color: #999; font-size: 14px; }
+        .price { color: var(--red); font-size: 24px; font-weight: bold; margin: 10px 0; }
+
+        .btn {
+            background: var(--dark);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 12px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: bold;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+        .btn:hover { background: var(--red); }
+
+        /* مدال ورود */
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9); z-index: 3000; justify-content: center; align-items: center;
+        }
+        .modal-content {
+            background: white; padding: 30px; border-radius: 25px; width: 90%; max-width: 400px;
+            text-align: center; border: 4px solid var(--red);
+        }
+        .modal-content input {
+            width: 100%; padding: 12px; margin-bottom: 12px; border-radius: 10px;
+            border: 1px solid #ddd; outline: none;
+        }
+
+        /* صفحات فرعی */
+        .section { display: none; padding: 40px 5%; animation: fadeIn 0.5s; }
+        .active-section { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .info-card {
+            background: var(--dark); color: white; padding: 40px; border-radius: 30px;
+            text-align: center; border-bottom: 5px solid var(--red);
+        }
+
+        .contact-btn {
+            display: flex; align-items: center; justify-content: center;
+            background: white; color: var(--dark); padding: 15px; margin: 15px 0;
+            border-radius: 15px; text-decoration: none; font-weight: bold; transition: 0.3s;
+        }
+        .contact-btn:hover { background: var(--red); color: white; }
+        .contact-btn i { margin-left: 10px; font-size: 20px; }
+
+        .unlock-area {
+            background: var(--gray); padding: 30px; border-radius: 25px;
+            margin-top: 30px; text-align: center; border: 2px dashed var(--red);
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div style="font-size: 24px; letter-spacing: 2px;">🚀 <b>HAJ V2RAY</b></div>
+</header>
+
+<!-- منوی پایین -->
+<nav class="bottom-nav">
+    <a href="javascript:void(0)" class="nav-item active" id="nav-home" onclick="showSection('home')">
+        <i class="fa fa-home"></i>خانه
+    </a>
+    <a href="javascript:void(0)" class="nav-item" id="nav-test" onclick="showSection('test')">
+        <i class="fa fa-vial"></i>تست رایگان
+    </a>
+    <a href="javascript:void(0)" class="nav-item" id="nav-contact" onclick="showSection('contact')">
+        <i class="fa fa-headset"></i>ارتباط با ما
+    </a>
+    <a href="javascript:void(0)" class="nav-item" id="nav-cart" onclick="showSection('cart')">
+        <i class="fa fa-shopping-bag"></i>سبد خرید
+    </a>
+</nav>
+
+<!-- مدال ورود -->
+<div id="loginModal" class="modal">
+    <div class="modal-content">
+        <h3 style="color: var(--red);">ورود به سیستم</h3>
+        <p>برای نهایی کردن خرید، اطلاعات خود را وارد کنید</p>
+        <input type="text" id="fname" placeholder="نام و نام خانوادگی">
+        <input type="text" id="phone" placeholder="شماره تماس">
+        <input type="email" id="email" placeholder="ایمیل (اختیاری)">
+        <input type="password" id="pass" placeholder="رمز عبور دلخواه">
+        <button class="btn" onclick="submitLogin()">ثبت و ادامه خرید</button>
+    </div>
+</div>
+
+<!-- بخش خانه -->
+<div id="home" class="section active-section">
+    <div class="search-area">
+        <h2 style="margin-top:0;">دنبال چه حجمی هستی؟</h2>
+        <input type="text" id="search" class="search-box" placeholder="جستجوی حجم (مثلاً 50)..." onkeyup="searchProduct()">
+    </div>
+    <div class="container">
+        <div class="grid" id="productGrid"></div>
+    </div>
+</div>
+
+<!-- بخش ارتباط با ما -->
+<div id="contact" class="section">
+    <div class="info-card">
+        <i class="fa fa-comments" style="font-size: 60px; color: var(--red);"></i>
+        <h2>ارتباط مستقیم با حاج وی تو ری</h2>
+        <p>پشتیبانی ۲۴ ساعته برای ارسال فیش و دریافت رمز</p>
+        <div style="margin: 30px 0;">
+            <a href="https://t.me/hajv2ray" class="contact-btn">
+                <i class="fab fa-telegram"></i> تلگرام پشتیبانی: @hajv2ray
+            </a>
+            <a href="https://rubika.ir/hajv2rang" class="contact-btn">
+                <i class="fa fa-comment-dots"></i> روبیکا: @hajv2rang
+            </a>
+            <div class="contact-btn" style="background: none; border: 1px solid white; color: white;">
+                <i class="fa fa-phone"></i> شماره تماس: ۰۹۲۲۳۱۰۸۷۳۴
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- بخش تست -->
+<div id="test" class="section">
+    <div class="info-card" style="background: #fdfdfd; color: var(--dark); border: 2px solid var(--red);">
+        <i class="fa fa-bolt" style="font-size: 60px; color: var(--red);"></i>
+        <h2>تست سرعت و کیفیت</h2>
+        <p>قبل از خرید، رایگان تست کنید:</p>
+        <textarea id="testLink" style="width: 100%; height: 120px; border-radius: 15px; padding: 15px; border: 1px solid #ddd; background: #eee;" readonly>vless://4798f8f5-cdfe-78f4-dd9b-c7b352627a8a@ez-a81b90.amiramnababa.workers.dev:443?path=%2Fsync&security=tls&encryption=none&host=ez-a81b90.amiramnababa.workers.dev&type=ws#HajV2Ray-Free-Test</textarea>
+        <br><br>
+        <button class="btn" onclick="copyText('testLink')">کپی کردن اکانت تست</button>
+    </div>
+</div>
+
+<!-- بخش سبد خرید -->
+<div id="cart" class="section">
+    <div class="info-card" style="background: white; color: var(--dark);">
+        <h2 style="border-bottom: 2px solid var(--red); padding-bottom: 10px;">سبد خرید شما</h2>
+        <div id="cartItems" style="text-align: right; margin: 20px 0;"></div>
+        
+        <div class="unlock-area">
+            <h3 style="color: var(--red);">💳 پرداخت و دریافت آنی</h3>
+            <p>مبلغ را به کارت زیر واریز نمایید:</p>
+            <div style="font-size: 18px; font-weight: bold; background: var(--dark); color: white; padding: 15px; border-radius: 10px;">
+                ۶۲۱۹ - ۸۶۱۸ - ۶۳۶۸ - ۲۷۸۵
+                <br><span style="font-size: 14px; color: var(--red);">محمد صادق علی محمدی</span>
+            </div>
+            <p style="font-size: 13px; margin-top: 10px;">فیش را برای @hajv2ray بفرستید و رمز را دریافت کنید.</p>
+            
+            <hr style="margin: 25px 0; border: 0; border-top: 1px solid #ddd;">
+            
+            <h4>قفل کانفیگ را باز کنید</h4>
+            <input type="text" id="authCode" class="search-box" style="text-align: center;" placeholder="رمز عبور بسته را وارد کنید">
+            <button class="btn" style="margin-top: 15px;" onclick="verifyAccess()">باز کردن قفل و نمایش لینک ساب</button>
+            <div id="finalResult" style="margin-top: 20px;"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let products = [];
+    let cart = [];
+    let isLogged = false;
+
+    // ایجاد ۱۰۰ محصول + بسته پنل
+    function init() {
+        products.push({
+            id: 0, gb: "PANEL", name: "پنل ساخت کانفیگ (نامحدود)", 
+            price: 1000000, oldPrice: 1500000, icon: "fa-gears", special: true
+        });
+
+        const icons = ["fa-rocket", "fa-shield-halved", "fa-bolt-lightning", "fa-server", "fa-globe"];
+        for (let i = 1; i <= 100; i++) {
+            let gb = i + 9;
+            products.push({
+                id: i, gb: gb, name: `بسته ${gb} گیگابایتی`, 
+                price: (gb * 3200) + 18000, oldPrice: null,
+                icon: icons[i % icons.length], special: false
+            });
+        }
+        renderProducts(products);
+    }
+
+    function renderProducts(list) {
+        const grid = document.getElementById('productGrid');
+        grid.innerHTML = list.map(p => `
+            <div class="card ${p.special ? 'special-card' : ''} animate">
+                <i class="fa-solid ${p.icon} card-icon"></i>
+                <h3>${p.name}</h3>
+                ${p.oldPrice ? `<div class="old-price">${p.oldPrice.toLocaleString()} تومان</div>` : ''}
+                <div class="price">${p.price.toLocaleString()} تومان</div>
+                <button class="btn" onclick="handleBuy(${p.id})">خرید این بسته</button>
+            </div>
+        `).join('');
+    }
+
+    function showSection(id) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active-section'));
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        document.getElementById(id).classList.add('active-section');
+        document.getElementById('nav-' + id).classList.add('active');
+        if(id === 'cart') renderCart();
+        window.scrollTo(0, 0);
+    }
+
+    function handleBuy(id) {
+        if(!isLogged) {
+            window.pendingItem = id;
+            document.getElementById('loginModal').style.display = 'flex';
+        } else {
+            addToCart(id);
+        }
+    }
+
+    function submitLogin() {
+        if(document.getElementById('fname').value.length > 2) {
+            isLogged = true;
+            document.getElementById('loginModal').style.display = 'none';
+            addToCart(window.pendingItem);
+        } else { alert("لطفا نام خود را وارد کنید"); }
+    }
+
+    function addToCart(id) {
+        const item = products.find(p => p.id === id);
+        cart.push(item);
+        alert(`بسته ${item.name} به سبد خرید اضافه شد`);
+        showSection('cart');
+    }
+
+    function renderCart() {
+        const div = document.getElementById('cartItems');
+        if(cart.length === 0) { div.innerHTML = "هنوز بسته‌ای انتخاب نکردید."; return; }
+        div.innerHTML = cart.map(item => `
+            <div style="border-bottom: 1px solid #eee; padding: 10px 0; display: flex; justify-content: space-between;">
+                <span>${item.name}</span>
+                <b>${item.price.toLocaleString()} تومان</b>
+            </div>
+        `).join('');
+    }
+
+    function verifyAccess() {
+        if(cart.length === 0) return alert("ابتدا خرید کنید");
+        const code = document.getElementById('authCode').value;
+        const lastItem = cart[cart.length - 1];
+        const correctCode = "hajv2rayng" + lastItem.gb;
+
+        if(code === correctCode) {
+            document.getElementById('finalResult').innerHTML = `
+                <div style="background: #e6ffed; padding: 15px; border-radius: 15px; border: 1px solid #28a745;">
+                    <p style="color: #28a745; font-weight: bold;">✅ رمز تایید شد!</p>
+                    <input id="resLink" value="https://ez-986a9d.amiramnababa.workers.dev/sub/normal/6cf8329e-f2ab-4450-be68-88dd35e64b10?app=xray#HAJ-V2RAY-SUB" style="width:100%; padding:12px; border: 1px solid #ccc; border-radius: 8px;">
+                    <br><br><button class="btn" onclick="copyText('resLink')">کپی لینک اشتراک</button>
+                </div>`;
+        } else { alert("رمز اشتباه است! رمز فیش ارسالی را وارد کنید."); }
+    }
+
+    function copyText(id) {
+        const el = document.getElementById(id);
+        el.select();
+        document.execCommand('copy');
+        alert("با موفقیت کپی شد ✅");
+    }
+
+    function searchProduct() {
+        const txt = document.getElementById('search').value;
+        const filtered = products.filter(p => p.gb.toString().includes(txt) || p.name.includes(txt));
+        renderProducts(filtered);
+    }
+
+    init();
+</script>
+
+</body>
+</html>
